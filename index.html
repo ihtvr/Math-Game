@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🧙‍♀️ 数学魔法师</title>
+    <script src="https://cdn.staticfile.net/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC","Microsoft YaHei",sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .title {
+            text-align: center;
+            font-size: 24px;
+            color: #ff6b8b;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        /* 首页按钮 */
+        .home-main-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .home-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 14px;
+            font-weight: bold;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-begin { background: linear-gradient(90deg,#ff6b8b,#ff8ec7); }
+        .btn-title { background: linear-gradient(90deg,#673ab7,#a55eea); }
+        .btn-chart { background: linear-gradient(90deg,#36d399,#4cd3c2); }
+
+        /* 游戏中按钮 */
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .pause-btn, .close-btn-game {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+        }
+        .pause-btn { background:#ff9f43; }
+        .close-btn-game { background:#ff4d4f; }
+
+        .progress {
+            text-align: center;
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 15px;
+            display: none;
+        }
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .timer-progress {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.1s linear;
+        }
+        .question {
+            font-size: 32px;
+            text-align: center;
+            margin: 25px 0;
+            color: #333;
+            font-weight: bold;
+            min-height: 50px;
+            display: none;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 22px;
+            text-align: center;
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            outline: none;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .answer-input:focus {
+            border-color: #4facfe;
+        }
+
+        .fraction-inputs {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .frac-input {
+            width: 90px;
+            padding: 16px;
+            font-size: 20px;
+            text-align: center;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            outline: none;
+        }
+        .frac-input:focus {
+            border-color: #4facfe;
+        }
+        .frac-slash {
+            font-size: 28px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: none;
+        }
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .tip {
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            margin: 10px 0;
+            min-height: 25px;
+            display: none;
+        }
+        .info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: #f7f7f7;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 15px;
+            display: none;
+        }
+
+        /* 弹窗 */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .type-box, .result-box, .chart-box, .pause-box, .title-box {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 88%;
+            max-width: 380px;
+            text-align: center;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .type-grid {
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:8px;
+            margin-bottom: 15px;
+        }
+        .type-btn {
+            padding:13px;
+            border-radius:12px;
+            border:none;
+            color:white;
+            font-weight:bold;
+            font-size:14px;
+            cursor: pointer;
+        }
+        .type-random { background:linear-gradient(90deg,#ff6b8b,#ff8ec7); }
+        .type-mul { background:linear-gradient(90deg,#4facfe,#00f2fe); }
+        .type-div { background:linear-gradient(90deg,#36d399,#4cd3c2); }
+        .type-ten { background:linear-gradient(90deg,#4cd3c2,#36d399); }
+        .type-frac { background:linear-gradient(90deg,#ff9f43,#ff6b6b); }
+        .type-fracadd { background:linear-gradient(90deg,#ff6b6b,#ff9f43); }
+        .type-percent { background:linear-gradient(90deg,#a55eea,#673ab7); }
+        .type-unit { background:linear-gradient(90deg,#5f27cd,#341f97); }
+        .type-gcd { background:linear-gradient(90deg,#8e44ad,#9b59b6); }
+        .type-easy { background:linear-gradient(90deg,#1abc9c,#16a085); }
+        .type-mix { background:linear-gradient(90deg,#e67e22,#d35400); }
+
+        .close-type, .close-title, .close-chart {
+            margin-top:20px;
+            padding:14px;
+            width:100%;
+            background:#909399;
+            color:white;
+            border:none;
+            border-radius:14px;
+            font-size:16px;
+            font-weight:bold;
+            cursor: pointer;
+        }
+        .title-item {
+            padding:12px;
+            background:#f8f9fa;
+            border-radius:12px;
+            margin:8px 0;
+            text-align:left;
+        }
+        .title-name { font-weight:bold; color:#673ab7; font-size:16px; }
+        .title-desc { font-size:14px; color:#666; margin-top:4px; }
+        .title-unlock { color:#ff6b8b; font-weight:bold; margin-top:4px; }
+        
+        .result-btns { display:flex; gap:12px; justify-content:center; margin-top:20px; }
+        .result-btn { padding:13px 25px; border-radius:50px; border:none; font-weight:bold; cursor:pointer; }
+        .close-btn { background:#909399; color:white; }
+        .restart-btn { background:linear-gradient(90deg,#4facfe,#00f2fe); color:white; }
+        .chart-inner { height:260px; margin-top:15px; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="title">🧙‍♀️ 数学魔法师</div>
+
+    <!-- 首页按钮（默认显示） -->
+    <div class="home-main-box" id="homeBox">
+        <button class="home-btn btn-begin" onclick="openTypeModal()">开始闯关</button>
+        <button class="home-btn btn-title" onclick="openTitleModal()">我的称号</button>
+        <button class="home-btn btn-chart" onclick="openChart()">我的战绩</button>
+    </div>
+
+    <!-- 游戏控制（默认隐藏） -->
+    <div class="game-controls" id="gameBox">
+        <button class="pause-btn" onclick="showPause()">⏸ 暂停</button>
+        <button class="close-btn-game" onclick="exitGame()">❌ 退出</button>
+    </div>
+
+    <div class="progress" id="progress">当前进度：<span id="current">1</span>/20</div>
+    <div class="timer-bar" id="timerBarBox"><div class="timer-progress" id="timerBar"></div></div>
+    <div class="question" id="question">点击开始闯关</div>
+
+    <input type="number" id="answer" class="answer-input" placeholder="请输入答案">
+    <div class="fraction-inputs" id="fracInputs">
+        <input type="number" id="num" class="frac-input" placeholder="分子">
+        <div class="frac-slash">/</div>
+        <input type="number" id="den" class="frac-input" placeholder="分母">
+    </div>
+
+    <button class="btn-submit" id="submit">提交答案</button>
+    <div class="tip" id="tip"></div>
+    <div class="info" id="info">
+        <div>✅ 正确：<span id="correct">0</span></div>
+        <div>⭐ 积分：<span id="score">0</span></div>
+    </div>
+</div>
+
+<!-- 题型弹窗 -->
+<div class="modal" id="typeModal">
+    <div class="type-box">
+        <div style="font-size:20px; font-weight:bold; color:#ff6b8b; margin-bottom:15px;">选择题型</div>
+        <div class="type-grid">
+            <button class="type-btn type-random" onclick="startGame('random')">🎲 随机闯关</button>
+            <button class="type-btn type-mul" onclick="startGame('mul')">✖️ 乘法表</button>
+            <button class="type-btn type-div" onclick="startGame('div')">➗ 除法</button>
+            <button class="type-btn type-ten" onclick="startGame('ten')">🧩 凑十凑百</button>
+            <button class="type-btn type-frac" onclick="startGame('frac')">📊 分数小数</button>
+            <button class="type-btn type-fracadd" onclick="startGame('fracadd')">➕ 分数加减</button>
+            <button class="type-btn type-percent" onclick="startGame('percent')">% 百分数</button>
+            <button class="type-btn type-unit" onclick="startGame('unit')">📏 单位换算</button>
+            <button class="type-btn type-gcd" onclick="startGame('gcd')">🔢 公因数</button>
+            <button class="type-btn type-easy" onclick="startGame('easy')">⚡ 四则简算</button>
+            <button class="type-btn type-mix" onclick="startGame('mix')">🔢 混合运算</button>
+        </div>
+        <button class="close-type" onclick="closeTypeModal()">关闭</button>
+    </div>
+</div>
+
+<!-- 称号弹窗 -->
+<div class="modal" id="titleModal">
+    <div class="title-box">
+        <div style="font-size:20px; font-weight:bold; color:#673ab7; margin-bottom:15px;">魔法称号</div>
+        <div id="titleList"></div>
+        <button class="close-title" onclick="closeTitleModal()">关闭</button>
+    </div>
+</div>
+
+<!-- 暂停弹窗 -->
+<div class="modal" id="pauseModal">
+    <div class="pause-box">
+        <div style="font-size:20px; font-weight:bold; margin-bottom:20px;">已暂停</div>
+        <button onclick="resumeGame()" style="padding:12px 24px; background:#4facfe; color:white; border:none; border-radius:12px; margin-right:10px;">继续</button>
+        <button onclick="exitGame()" style="padding:12px 24px; background:#ff4d4f; color:white; border:none; border-radius:12px;">退出</button>
+    </div>
+</div>
+
+<!-- 结果弹窗 -->
+<div class="modal" id="resultModal">
+    <div class="result-box">
+        <div style="font-size:24px; color:#ff6b8b; font-weight:bold; margin-bottom:15px;">🎉 挑战完成！</div>
+        <div id="resultInfo" style="line-height:1.8;"></div>
+        <div class="result-btns">
+            <button class="result-btn close-btn" onclick="backToHome()">返回主页</button>
+            <button class="result-btn restart-btn" onclick="restartGame()">再来一局</button>
+        </div>
+    </div>
+</div>
+
+<!-- 战绩图表 -->
+<div class="modal" id="chartModal">
+    <div class="chart-box">
+        <div style="font-size:20px; font-weight:bold; margin-bottom:15px;">📈 战绩图表</div>
+        <div class="chart-inner"><canvas id="scoreChart"></canvas></div>
+        <button class="close-chart" onclick="closeChart()">关闭</button>
+    </div>
+</div>
+
+<script>
+    let currentType = 'random';
+    let currentQuestion=1, totalQuestion=20, correctCount=0;
+    let countDown=10, timerInterval=null, chart=null;
+    let gameStartTime=0, practiceHistory=[];
+    let isPaused=false, gameStarted=false;
+    let currentAnswer=0, fracAns=null;
+    let totalScore=0;
+
+    const titles = [
+        {name:"魔法萌新", need:0, desc:"开始数学魔法之旅"},
+        {name:"星尘学徒", need:20, desc:"掌握基础魔法"},
+        {name:"雏菊女巫", need:50, desc:"温柔又强大"},
+        {name:"月光信使", need:80, desc:"传递智慧光芒"},
+        {name:"凤凰使者", need:120, desc:"拥有坚韧力量"},
+        {name:"金色寻梦师", need:160, desc:"追寻数学真理"},
+        {name:"魔法守护者", need:220, desc:"守护知识之光"},
+        {name:"星辰预言家", need:280, desc:"看透数字奥秘"},
+        {name:"霍格沃茨魔法师", need:350, desc:"魔法学校天才"},
+        {name:"永恒星光女神", need:450, desc:"数学界的传奇"}
+    ];
+
+    window.onload = () => {
+        initChart();
+        loadScore();
+        renderTitles();
+        showHome(); // 默认显示首页
+    };
+
+    // 显示首页（隐藏游戏界面）
+    function showHome(){
+        document.getElementById('homeBox').style.display = 'flex';
+        document.getElementById('gameBox').style.display = 'none';
+        document.getElementById('progress').style.display = 'none';
+        document.getElementById('timerBarBox').style.display = 'none';
+        document.getElementById('question').style.display = 'none';
+        document.getElementById('submit').style.display = 'none';
+        document.getElementById('tip').style.display = 'none';
+        document.getElementById('info').style.display = 'none';
+        hideAllInputs();
+    }
+
+    // 显示游戏（隐藏首页）
+    function showGame(){
+        document.getElementById('homeBox').style.display = 'none';
+        document.getElementById('gameBox').style.display = 'flex';
+        document.getElementById('progress').style.display = 'block';
+        document.getElementById('timerBarBox').style.display = 'block';
+        document.getElementById('question').style.display = 'block';
+        document.getElementById('submit').style.display = 'block';
+        document.getElementById('tip').style.display = 'block';
+        document.getElementById('info').style.display = 'flex';
+    }
+
+    // 初始化图表
+    function initChart(){
+        let ctx = document.getElementById('scoreChart').getContext('2d');
+        chart = new Chart(ctx,{
+            type:'line',
+            data:{
+                labels:[],
+                datasets:[
+                    {label:'正确率 %',data:[],borderColor:'#4facfe',backgroundColor:'rgba(79,172,254,0.1)',fill:true},
+                    {label:'用时 秒',data:[],borderColor:'#ff8e53',backgroundColor:'rgba(255,142,83,0.05)',fill:true}
+                ]
+            },
+            options:{responsive:true,maintainAspectRatio:false}
+        });
+    }
+
+    // 弹窗控制
+    function openTypeModal(){ document.getElementById('typeModal').classList.add('active'); }
+    function closeTypeModal(){ document.getElementById('typeModal').classList.remove('active'); }
+    function openTitleModal(){ renderTitles(); document.getElementById('titleModal').classList.add('active'); }
+    function closeTitleModal(){ document.getElementById('titleModal').classList.remove('active'); }
+    function openChart(){
+        document.getElementById('chartModal').classList.add('active');
+        chart.data.labels = practiceHistory.map((_,i)=>`第${i+1}次`);
+        chart.data.datasets[0].data = practiceHistory.map(i=>i.rate);
+        chart.data.datasets[1].data = practiceHistory.map(i=>i.time);
+        chart.update();
+    }
+    function closeChart(){ document.getElementById('chartModal').classList.remove('active'); }
+    function showPause(){ isPaused=true; document.getElementById('pauseModal').classList.add('active'); }
+    function resumeGame(){ isPaused=false; document.getElementById('pauseModal').classList.remove('active'); }
+
+    // 积分
+    function loadScore(){
+        let s = localStorage.getItem('mathScore');
+        if(s) totalScore = parseInt(s);
+        document.getElementById('score').innerText = totalScore;
+    }
+    function addScore(p){
+        totalScore += p;
+        localStorage.setItem('mathScore', totalScore);
+        document.getElementById('score').innerText = totalScore;
+    }
+    function renderTitles(){
+        let html = '';
+        titles.forEach(t=>{
+            let ok = totalScore >= t.need;
+            html += `
+            <div class="title-item">
+                <div class="title-name">${t.name}</div>
+                <div class="title-desc">${t.desc} | 需要 ${t.need} 积分</div>
+                <div class="title-unlock">${ok ? '✅ 已解锁' : '🔒 未解锁'}</div>
+            </div>`;
+        });
+        document.getElementById('titleList').innerHTML = html;
+    }
+
+    // 开始游戏
+    function startGame(type){
+        currentType = type;
+        closeTypeModal();
+        resetGame();
+        gameStarted = true;
+        enableGame(true);
+        showGame(); // 切换到游戏界面
+        gameStartTime = Date.now();
+        generateQuestion();
+    }
+
+    // 启用输入
+    function enableGame(ok){
+        document.getElementById('answer').disabled = !ok;
+        document.getElementById('num').disabled = !ok;
+        document.getElementById('den').disabled = !ok;
+        document.getElementById('submit').disabled = !ok;
+    }
+
+    // 重置
+    function resetGame(){
+        currentQuestion=1; correctCount=0;
+        document.getElementById('current').innerText=1;
+        document.getElementById('correct').innerText=0;
+        clearInterval(timerInterval);
+        updateTimerBar(100);
+        hideAllInputs();
+    }
+
+    function hideAllInputs(){
+        document.getElementById('answer').style.display = 'none';
+        document.getElementById('fracInputs').style.display = 'none';
+    }
+
+    // 生成题目
+    function generateQuestion(){
+        isPaused = false;
+        document.getElementById('pauseModal').classList.remove('active');
+        hideAllInputs();
+        currentAnswer=0; fracAns=null;
+
+        const types = ['mul','div','ten','frac','fracadd','percent','unit','gcd','easy','mix'];
+        if(currentType==='random') currentType = types[Math.floor(Math.random()*types.length)];
+
+        let q = '';
+        try{
+            switch(currentType){
+                case 'mul':
+                    const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;
+                    q=`${a}×${b}=?`; currentAnswer=a*b; showInput('normal'); break;
+                case 'div':
+                    const c=Math.floor(Math.random()*9)+1,d=Math.floor(Math.random()*9)+1;
+                    q=`${c*d}÷${c}=?`; currentAnswer=d; showInput('normal'); break;
+                case 'ten':
+                    const tenList=[[2,5],[4,25],[8,125],[20,5],[50,2]];
+                    const tenItem=tenList[Math.floor(Math.random()*tenList.length)];
+                    q=`${tenItem[0]}×${tenItem[1]}=?`; currentAnswer=tenItem[0]*tenItem[1]; showInput('normal'); break;
+                case 'frac':
+                    const fracData=[{n:1,d:2,dec:0.5},{n:1,d:4,dec:0.25},{n:3,d:4,dec:0.75},{n:1,d:5,dec:0.2},{n:2,d:5,dec:0.4},{n:3,d:5,dec:0.6},{n:4,d:5,dec:0.8},{n:1,d:8,dec:0.125},{n:3,d:8,dec:0.375},{n:5,d:8,dec:0.625},{n:7,d:8,dec:0.875}];
+                    const fracItem=fracData[Math.floor(Math.random()*fracData.length)];
+                    if(Math.random()>0.5){q=`${fracItem.n}/${fracItem.d}=?`; currentAnswer=fracItem.dec; showInput('normal');}
+                    else{q=`${fracItem.dec}=?`; fracAns=[fracItem.n,fracItem.d]; showInput('fraction');}
+                    break;
+                case 'fracadd':
+                    const denList=[2,4,5,8,10];
+                    const den=denList[Math.floor(Math.random()*denList.length)];
+                    const fa=Math.floor(Math.random()*(den-1))+1;
+                    const fb=Math.floor(Math.random()*(den-fa))+1;
+                    q=`${fa}/${den}+${fb}/${den}=?`; currentAnswer=(fa+fb)/den; showInput('normal'); break;
+                case 'percent':
+                    const perList=[["50%",0.5],["25%",0.25],["75%",0.75],["20%",0.2],["10%",0.1]];
+                    const perItem=perList[Math.floor(Math.random()*perList.length)];
+                    if(Math.random()>0.5){q=`${perItem[0]}=?`; currentAnswer=perItem[1];}
+                    else{q=`${perItem[1]}=?%`; currentAnswer=perItem[1]*100;}
+                    showInput('normal'); break;
+                case 'unit':
+                    const unitList=[["1千克=?克",1000],["1米=?厘米",100],["1小时=?分",60],["1元=?角",10]];
+                    const unitItem=unitList[Math.floor(Math.random()*unitList.length)];
+                    q=unitItem[0]; currentAnswer=unitItem[1]; showInput('normal'); break;
+                case 'gcd':
+                    const gcdList=[["6和9",3],["8和12",4],["10和15",5],["12和18",6]];
+                    const gcdItem=gcdList[Math.floor(Math.random()*gcdList.length)];
+                    q=`${gcdItem[0]}最大公因数=?`; currentAnswer=gcdItem[1]; showInput('normal'); break;
+                case 'easy':
+                    const easyList=[["25×4×3",300],["125×8×2",2000],["(10+2)×5",60],["36+57+43",136]];
+                    const easyItem=easyList[Math.floor(Math.random()*easyList.length)];
+                    q=easyItem[0]+"=?"; currentAnswer=easyItem[1]; showInput('normal'); break;
+                case 'mix':
+                    const mixList=[["10+5×2",20],["(10+5)×2",30],["20×3-50",10],["100÷25+16",20]];
+                    const mixItem=mixList[Math.floor(Math.random()*mixList.length)];
+                    q=mixItem[0]+"=?"; currentAnswer=mixItem[1]; showInput('normal'); break;
+            }
+        }catch(e){ currentType='mul'; generateQuestion(); return; }
+
+        document.getElementById('question').innerText = q;
+        clearInputs();
+        showTip('','#333');
+        countDown=10;
+        startTimer();
+    }
+
+    function showInput(type){
+        if(type==='normal'){
+            document.getElementById('answer').style.display = 'block';
+            document.getElementById('fracInputs').style.display = 'none';
+        }else{
+            document.getElementById('answer').style.display = 'none';
+            document.getElementById('fracInputs').style.display = 'flex';
+        }
+    }
+
+    function clearInputs(){
+        document.getElementById('answer').value='';
+        document.getElementById('num').value='';
+        document.getElementById('den').value='';
+    }
+
+    function showTip(text,color){
+        const tip=document.getElementById('tip');
+        tip.innerText=text; tip.style.color=color;
+    }
+
+    // 计时器
+    function startTimer(){
+        clearInterval(timerInterval);
+        timerInterval = setInterval(()=>{
+            if(isPaused) return;
+            countDown -= 0.1;
+            updateTimerBar(countDown/10*100);
+            if(countDown<=0){
+                clearInterval(timerInterval);
+                showTip("⏰ 时间到！","#ff4d4f");
+                nextQuestion(false);
+            }
+        },100);
+    }
+
+    function updateTimerBar(percent){
+        document.getElementById('timerBar').style.width = percent+'%';
+    }
+
+    // 提交
+    document.getElementById('submit').onclick = checkAnswer;
+    document.getElementById('answer').onkeydown=(e)=>{if(e.key==='Enter')checkAnswer()};
+    document.getElementById('num').onkeydown=(e)=>{if(e.key==='Enter')checkAnswer()};
+    document.getElementById('den').onkeydown=(e)=>{if(e.key==='Enter')checkAnswer()};
+
+    function checkAnswer(){
+        if(!gameStarted || isPaused) return;
+        clearInterval(timerInterval);
+        let isRight = false;
+
+        if(fracAns){
+            const n=parseInt(document.getElementById('num').value||0);
+            const d=parseInt(document.getElementById('den').value||1);
+            isRight = (n===fracAns[0]&&d===fracAns[1]);
+        }else{
+            const val=Number(document.getElementById('answer').value||0);
+            isRight = Math.abs(val-currentAnswer)<0.001;
+        }
+
+        if(isRight){correctCount++; addScore(1);}
+        if(fracAns){
+            showTip(isRight?"✅ 正确！":`❌ ${fracAns[0]}/${fracAns[1]}`, isRight?"#36d399":"#ff4d4f");
+        }else{
+            showTip(isRight?"✅ 正确！":`❌ ${currentAnswer}`, isRight?"#36d399":"#ff4d4f");
+        }
+        nextQuestion(isRight);
+    }
+
+    function nextQuestion(isRight){
+        document.getElementById('correct').innerText = correctCount;
+        setTimeout(()=>{
+            currentQuestion++;
+            if(currentQuestion>totalQuestion){showResult();return;}
+            document.getElementById('current').innerText=currentQuestion;
+            generateQuestion();
+        },900);
+    }
+
+    // 结果
+    function showResult(){
+        clearInterval(timerInterval);
+        const useTime=((Date.now()-gameStartTime)/1000).toFixed(1);
+        const finalRate=((correctCount/totalQuestion)*100).toFixed(1);
+        practiceHistory.push({rate:finalRate,time:useTime});
+        
+        document.getElementById('resultInfo').innerHTML = 
+        `正确：${correctCount}/${totalQuestion}<br>
+        正确率：${finalRate}%<br>
+        获得积分：${correctCount}<br>
+        总积分：${totalScore}`;
+        
+        document.getElementById('resultModal').classList.add('active');
+        renderTitles();
+    }
+
+    // 退出游戏
+    function exitGame(){
+        clearInterval(timerInterval);
+        isPaused=false; gameStarted=false;
+        enableGame(false);
+        document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+        showHome(); // 返回首页
+    }
+
+    function backToHome(){
+        document.getElementById('resultModal').classList.remove('active');
+        exitGame();
+    }
+
+    function restartGame(){
+        document.getElementById('resultModal').classList.remove('active');
+        resetGame();
+        gameStartTime=Date.now();
+        generateQuestion();
+        enableGame(true);
+    }
+</script>
+</body>
+</html>
