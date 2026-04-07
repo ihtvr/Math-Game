@@ -223,8 +223,7 @@
             cursor: pointer;
         }
         .type-random { background:linear-gradient(90deg,#ff6b8b,#ff8ec7); }
-        .type-mul { background:linear-gradient(90deg,#4facfe,#00f2fe); }
-        .type-div { background:linear-gradient(90deg,#36d399,#4cd3c2); }
+        .type-muldiv { background:linear-gradient(90deg,#4facfe,#00f2fe); } /* 合并乘除法 */
         .type-ten { background:linear-gradient(90deg,#4cd3c2,#36d399); }
         .type-frac { background:linear-gradient(90deg,#ff9f43,#ff6b6b); }
         .type-fracadd { background:linear-gradient(90deg,#ff6b6b,#ff9f43); }
@@ -308,8 +307,7 @@
         <div style="font-size:20px; font-weight:bold; color:#ff6b8b; margin-bottom:15px;">选择题型</div>
         <div class="type-grid">
             <button class="type-btn type-random" onclick="startGame('random')">🎲 随机闯关</button>
-            <button class="type-btn type-mul" onclick="startGame('mul')">✖️ 乘法表</button>
-            <button class="type-btn type-div" onclick="startGame('div')">➗ 除法</button>
+            <button class="type-btn type-muldiv" onclick="startGame('muldiv')">✖️➗ 乘除法</button> <!-- 合并乘除法 -->
             <button class="type-btn type-ten" onclick="startGame('ten')">🧩 凑十凑百</button>
             <button class="type-btn type-frac" onclick="startGame('frac')">📊 分数小数</button>
             <button class="type-btn type-fracadd" onclick="startGame('fracadd')">➕ 分数加减</button>
@@ -370,6 +368,7 @@
     let isPaused=false, gameStarted=false;
     let currentAnswer=0, fracAns=null;
     let totalScore=0;
+    let totalUsedTime = 0; // 新增：记录总闯关时长
 
     const titles = [
         {name:"魔法萌新", need:0, desc:"开始数学魔法之旅"},
@@ -387,6 +386,7 @@
     window.onload = () => {
         initChart();
         loadScore();
+        loadPracticeHistory(); // 新增：加载历史记录
         renderTitles();
         showHome(); // 默认显示首页
     };
@@ -416,7 +416,7 @@
         document.getElementById('info').style.display = 'flex';
     }
 
-    // 初始化图表
+    // 初始化图表（新增总时长维度）
     function initChart(){
         let ctx = document.getElementById('scoreChart').getContext('2d');
         chart = new Chart(ctx,{
@@ -425,10 +425,19 @@
                 labels:[],
                 datasets:[
                     {label:'正确率 %',data:[],borderColor:'#4facfe',backgroundColor:'rgba(79,172,254,0.1)',fill:true},
-                    {label:'用时 秒',data:[],borderColor:'#ff8e53',backgroundColor:'rgba(255,142,83,0.05)',fill:true}
+                    {label:'总用时 秒',data:[],borderColor:'#ff8e53',backgroundColor:'rgba(255,142,83,0.05)',fill:true},
+                    {label:'平均每题用时 秒',data:[],borderColor:'#ff6b8b',backgroundColor:'rgba(255,107,139,0.05)',fill:true} // 新增：平均每题用时
                 ]
             },
-            options:{responsive:true,maintainAspectRatio:false}
+            options:{
+                responsive:true,
+                maintainAspectRatio:false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
         });
     }
 
@@ -441,19 +450,32 @@
         document.getElementById('chartModal').classList.add('active');
         chart.data.labels = practiceHistory.map((_,i)=>`第${i+1}次`);
         chart.data.datasets[0].data = practiceHistory.map(i=>i.rate);
-        chart.data.datasets[1].data = practiceHistory.map(i=>i.time);
+        chart.data.datasets[1].data = practiceHistory.map(i=>i.totalTime); // 总时长
+        chart.data.datasets[2].data = practiceHistory.map(i=>i.avgTime); // 平均每题用时
         chart.update();
     }
     function closeChart(){ document.getElementById('chartModal').classList.remove('active'); }
     function showPause(){ isPaused=true; document.getElementById('pauseModal').classList.add('active'); }
     function resumeGame(){ isPaused=false; document.getElementById('pauseModal').classList.remove('active'); }
 
-    // 积分
+    // 积分与历史记录存储
     function loadScore(){
         let s = localStorage.getItem('mathScore');
         if(s) totalScore = parseInt(s);
         document.getElementById('score').innerText = totalScore;
     }
+
+    // 新增：加载历史闯关记录
+    function loadPracticeHistory(){
+        let history = localStorage.getItem('mathPracticeHistory');
+        if(history) practiceHistory = JSON.parse(history);
+    }
+
+    // 新增：保存历史闯关记录
+    function savePracticeHistory(){
+        localStorage.setItem('mathPracticeHistory', JSON.stringify(practiceHistory));
+    }
+
     function addScore(p){
         totalScore += p;
         localStorage.setItem('mathScore', totalScore);
@@ -495,7 +517,7 @@
 
     // 重置
     function resetGame(){
-        currentQuestion=1; correctCount=0;
+        currentQuestion=1; correctCount=0; totalUsedTime=0; // 重置总时长
         document.getElementById('current').innerText=1;
         document.getElementById('correct').innerText=0;
         clearInterval(timerInterval);
@@ -508,25 +530,31 @@
         document.getElementById('fracInputs').style.display = 'none';
     }
 
-    // 生成题目
+    // 生成题目（新增乘除法合并逻辑）
     function generateQuestion(){
         isPaused = false;
         document.getElementById('pauseModal').classList.remove('active');
         hideAllInputs();
         currentAnswer=0; fracAns=null;
 
-        const types = ['mul','div','ten','frac','fracadd','percent','unit','gcd','easy','mix'];
+        const types = ['muldiv','ten','frac','fracadd','percent','unit','gcd','easy','mix']; // 替换mul/div为muldiv
         if(currentType==='random') currentType = types[Math.floor(Math.random()*types.length)];
 
         let q = '';
         try{
             switch(currentType){
-                case 'mul':
-                    const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;
-                    q=`${a}×${b}=?`; currentAnswer=a*b; showInput('normal'); break;
-                case 'div':
-                    const c=Math.floor(Math.random()*9)+1,d=Math.floor(Math.random()*9)+1;
-                    q=`${c*d}÷${c}=?`; currentAnswer=d; showInput('normal'); break;
+                // 新增：合并乘除法逻辑，随机生成乘法或除法题
+                case 'muldiv':
+                    if(Math.random() > 0.5){
+                        // 乘法题
+                        const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;
+                        q=`${a}×${b}=?`; currentAnswer=a*b; showInput('normal');
+                    }else{
+                        // 除法题
+                        const c=Math.floor(Math.random()*9)+1,d=Math.floor(Math.random()*9)+1;
+                        q=`${c*d}÷${c}=?`; currentAnswer=d; showInput('normal');
+                    }
+                    break;
                 case 'ten':
                     const tenList=[[2,5],[4,25],[8,125],[20,5],[50,2]];
                     const tenItem=tenList[Math.floor(Math.random()*tenList.length)];
@@ -566,7 +594,7 @@
                     const mixItem=mixList[Math.floor(Math.random()*mixList.length)];
                     q=mixItem[0]+"=?"; currentAnswer=mixItem[1]; showInput('normal'); break;
             }
-        }catch(e){ currentType='mul'; generateQuestion(); return; }
+        }catch(e){ currentType='muldiv'; generateQuestion(); return; } // 替换mul为muldiv
 
         document.getElementById('question').innerText = q;
         clearInputs();
@@ -654,16 +682,31 @@
         },900);
     }
 
-    // 结果
+    // 结果（优化：记录总时长、平均时长，保存到历史记录）
     function showResult(){
         clearInterval(timerInterval);
-        const useTime=((Date.now()-gameStartTime)/1000).toFixed(1);
+        // 计算总用时（秒）
+        totalUsedTime = ((Date.now()-gameStartTime)/1000).toFixed(1);
+        // 平均每题用时
+        const avgTime = (totalUsedTime / totalQuestion).toFixed(1);
         const finalRate=((correctCount/totalQuestion)*100).toFixed(1);
-        practiceHistory.push({rate:finalRate,time:useTime});
         
+        // 新增：组装历史记录数据
+        const historyItem = {
+            rate: finalRate,
+            totalTime: totalUsedTime, // 总时长
+            avgTime: avgTime, // 平均每题时长
+            date: new Date().toLocaleString() // 闯关时间
+        };
+        practiceHistory.push(historyItem);
+        savePracticeHistory(); // 保存到本地
+        
+        // 优化结算展示，增加时长信息
         document.getElementById('resultInfo').innerHTML = 
         `正确：${correctCount}/${totalQuestion}<br>
         正确率：${finalRate}%<br>
+        总用时：${totalUsedTime} 秒<br>
+        平均每题：${avgTime} 秒<br>
         获得积分：${correctCount}<br>
         总积分：${totalScore}`;
         
