@@ -16,8 +16,6 @@
             background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
             min-height: 100vh;
             padding: 15px;
-            max-width: 500px;
-            margin: 0 auto;
         }
         .container {
             background: white;
@@ -25,6 +23,13 @@
             padding: 25px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.08);
             margin-bottom: 20px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: calc(100vh - 30px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .title {
             text-align: center;
@@ -196,15 +201,42 @@
         .modal.active {
             display: flex;
         }
-        .type-box, .result-box, .chart-box, .pause-box, .title-box {
+        /* 弹窗右上角关闭按钮 */
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: rgba(0,0,0,0.1);
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        .modal-close:hover { background: rgba(0,0,0,0.2); }
+        
+        .modal-content {
             background: white;
             border-radius: 20px;
-            padding: 25px;
+            padding: 20px;
             width: 88%;
             max-width: 380px;
             text-align: center;
             max-height: 85vh;
             overflow-y: auto;
+            position: relative;
+        }
+        .modal-content::-webkit-scrollbar { width: 4px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+        
+        .type-box, .result-box, .chart-box, .pause-box, .title-box, .settings-box {
+            padding: 20px;
+            position: relative;
         }
 
         .type-grid {
@@ -212,6 +244,27 @@
             grid-template-columns: 1fr 1fr;
             gap:8px;
             margin-bottom: 15px;
+        }
+        .option-row {
+            display: flex;
+            gap: 8px;
+        }
+        .option-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-btn.active {
+            border-color: #4facfe;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
         }
         .type-btn {
             padding:13px;
@@ -252,15 +305,162 @@
             margin:8px 0;
             text-align:left;
         }
+        #titleList {
+            max-height: 320px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        #titleList::-webkit-scrollbar { width: 4px; }
+        #titleList::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
         .title-name { font-weight:bold; color:#673ab7; font-size:16px; }
         .title-desc { font-size:14px; color:#666; margin-top:4px; }
-        .title-unlock { color:#ff6b8b; font-weight:bold; margin-top:4px; }
+        .title-action { margin-top:8px; }
+        .title-btn {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .wear-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .wearing-btn {
+            background: linear-gradient(135deg, #ff6b8b, #ff8e53);
+            color: white;
+        }
+        .locked-btn {
+            background: #e0e0e0;
+            color: #999;
+        }
+        .title-item.unlocked { background: #f0f9ff; border: 2px solid #4facfe; }
+        .title-item.locked { background: #f5f5f5; opacity: 0.7; }
+        .title-item.wearing { background: linear-gradient(135deg, #fff5f5, #ffe0e0); border: 2px solid #ff6b8b; }
         
         .result-btns { display:flex; gap:12px; justify-content:center; margin-top:20px; }
         .result-btn { padding:13px 25px; border-radius:50px; border:none; font-weight:bold; cursor:pointer; }
         .close-btn { background:#909399; color:white; }
         .restart-btn { background:linear-gradient(90deg,#4facfe,#00f2fe); color:white; }
         .chart-inner { height:260px; margin-top:15px; }
+        
+        /* 结算页星级样式 */
+        .result-stars {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .star-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        .star-row:last-child { border-bottom: none; }
+        .star-label { color: #666; font-size: 14px; }
+        .star-value { font-size: 16px; letter-spacing: 2px; }
+        .star-value .gray { color: #ddd; }
+        .result-summary {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .summary-item.highlight {
+            color: #ff6b8b;
+            font-weight: bold;
+            font-size: 18px;
+            border-top: 1px solid #eee;
+            margin-top: 8px;
+            padding-top: 12px;
+        }
+        
+        /* 用户信息 */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b8b, #ff8ec7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        .user-details {
+            flex: 1;
+        }
+        .user-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .user-title {
+            font-size: 14px;
+            color: #673ab7;
+            margin-top: 2px;
+        }
+        .user-score {
+            text-align: right;
+        }
+        .user-score-num {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ff6b8b;
+        }
+        .user-score-label {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* 设置弹窗 */
+        .settings-box { padding: 20px; }
+        .settings-item { margin-bottom: 15px; text-align: left; }
+        .settings-label { font-weight: bold; color: #333; margin-bottom: 8px; font-size: 14px; }
+        .settings-input { width: 100%; padding: 12px; border: 2px solid #e8e8e8; border-radius: 10px; font-size: 16px; }
+        .settings-input:focus { border-color: #4facfe; outline: none; }
+        .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .avatar-option { width: 50px; height: 50px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .avatar-option.selected { border-color: #4facfe; }
+        .title-grid { display: grid; gap: 8px; }
+        .title-wear-item { padding: 10px; background: #f8f9fa; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .title-wear-item.unlocked { background: #e8f5e9; }
+        .title-wear-btn { padding: 6px 12px; border: none; border-radius: 20px; font-size: 12px; cursor: pointer; }
+        .title-wear-btn.wear { background: #4facfe; color: white; }
+        .title-wear-btn.wearing { background: #36d399; color: white; }
+        .title-wear-btn:disabled { background: #ccc; color: white; cursor: not-allowed; }
+        .close-settings {
+            margin-top: 15px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-save { background: linear-gradient(90deg,#4facfe,#00f2fe); color: white; }
+        .btn-cancel { background: #f5f5f5; color: #666; margin-top: 8px; }
     </style>
 </head>
 
@@ -268,6 +468,19 @@
 
 <div class="container">
     <div class="title">🧙‍♀️ 数学魔法师</div>
+
+    <!-- 用户信息（点击打开设置） -->
+    <div class="user-info" id="userInfo" onclick="openSettings()">
+        <div class="user-avatar" id="userAvatar">👤</div>
+        <div class="user-details">
+            <div class="user-name" id="userName">点击设置昵称</div>
+            <div class="user-title" id="userTitleDisplay">暂无称号</div>
+        </div>
+        <div class="user-score">
+            <div class="user-score-num" id="userScore">0</div>
+            <div class="user-score-label">积分</div>
+        </div>
+    </div>
 
     <!-- 首页按钮（默认显示） -->
     <div class="home-main-box" id="homeBox">
@@ -282,7 +495,7 @@
         <button class="close-btn-game" onclick="exitGame()">❌ 退出</button>
     </div>
 
-    <div class="progress" id="progress">当前进度：<span id="current">1</span>/20</div>
+    <div class="progress" id="progress">🌱简单 20题 | <span id="current">1</span>/20</div>
     <div class="timer-bar" id="timerBarBox"><div class="timer-progress" id="timerBar"></div></div>
     <div class="question" id="question">点击开始闯关</div>
 
@@ -302,12 +515,30 @@
 </div>
 
 <!-- 题型弹窗 -->
-<div class="modal" id="typeModal">
-    <div class="type-box">
+<div class="modal" id="typeModal">    
+    <div class="type-box modal-content">
+        <button class="modal-close" onclick="closeTypeModal()">×</button>
         <div style="font-size:20px; font-weight:bold; color:#ff6b8b; margin-bottom:15px;">选择题型</div>
+        <!-- 难度选择 -->
+        <div style="margin-bottom:12px;">
+            <div style="font-size:14px;color:#666;margin-bottom:8px;">难度设置</div>
+            <div class="option-row">
+                <button class="option-btn active" id="diffEasy" onclick="selectDiff('easy')">🌱 简单</button>
+                <button class="option-btn" id="diffHard" onclick="selectDiff('hard')">🔥 困难</button>
+            </div>
+        </div>
+        <!-- 题目数量 -->
+        <div style="margin-bottom:15px;">
+            <div style="font-size:14px;color:#666;margin-bottom:8px;">题目数量</div>
+            <div class="option-row">
+                <button class="option-btn" id="count10" onclick="selectCount(10)">10题</button>
+                <button class="option-btn active" id="count20" onclick="selectCount(20)">20题</button>
+                <button class="option-btn" id="count50" onclick="selectCount(50)">50题</button>
+            </div>
+        </div>
         <div class="type-grid">
             <button class="type-btn type-random" onclick="startGame('random')">🎲 随机闯关</button>
-            <button class="type-btn type-muldiv" onclick="startGame('muldiv')">✖️➗ 乘除法</button> <!-- 合并乘除法 -->
+            <button class="type-btn type-muldiv" onclick="startGame('muldiv')">✖️➗ 乘除法</button>
             <button class="type-btn type-ten" onclick="startGame('ten')">🧩 凑十凑百</button>
             <button class="type-btn type-frac" onclick="startGame('frac')">📊 分数小数</button>
             <button class="type-btn type-fracadd" onclick="startGame('fracadd')">➕ 分数加减</button>
@@ -323,7 +554,8 @@
 
 <!-- 称号弹窗 -->
 <div class="modal" id="titleModal">
-    <div class="title-box">
+    <div class="title-box modal-content">
+        <button class="modal-close" onclick="closeTitleModal()">×</button>
         <div style="font-size:20px; font-weight:bold; color:#673ab7; margin-bottom:15px;">魔法称号</div>
         <div id="titleList"></div>
         <button class="close-title" onclick="closeTitleModal()">关闭</button>
@@ -332,16 +564,28 @@
 
 <!-- 暂停弹窗 -->
 <div class="modal" id="pauseModal">
-    <div class="pause-box">
+    <div class="pause-box modal-content">
+        <button class="modal-close" onclick="resumeGame()">×</button>
         <div style="font-size:20px; font-weight:bold; margin-bottom:20px;">已暂停</div>
         <button onclick="resumeGame()" style="padding:12px 24px; background:#4facfe; color:white; border:none; border-radius:12px; margin-right:10px;">继续</button>
         <button onclick="exitGame()" style="padding:12px 24px; background:#ff4d4f; color:white; border:none; border-radius:12px;">退出</button>
     </div>
 </div>
 
+<!-- 退出确认弹窗 -->
+<div class="modal" id="exitConfirmModal">
+    <div class="pause-box modal-content">
+        <div style="font-size:20px; font-weight:bold; margin-bottom:15px;">确定要退出吗？</div>
+        <div style="color:#666;margin-bottom:20px;">当前进度将不会保存</div>
+        <button onclick="confirmExit()" style="padding:12px 24px; background:#ff4d4f; color:white; border:none; border-radius:12px; margin-right:10px;">确定退出</button>
+        <button onclick="closeExitConfirm()" style="padding:12px 24px; background:#909399; color:white; border:none; border-radius:12px;">取消</button>
+    </div>
+</div>
+
 <!-- 结果弹窗 -->
 <div class="modal" id="resultModal">
-    <div class="result-box">
+    <div class="result-box modal-content">
+        <button class="modal-close" onclick="backToHome()">×</button>
         <div style="font-size:24px; color:#ff6b8b; font-weight:bold; margin-bottom:15px;">🎉 挑战完成！</div>
         <div id="resultInfo" style="line-height:1.8;"></div>
         <div class="result-btns">
@@ -353,15 +597,60 @@
 
 <!-- 战绩图表 -->
 <div class="modal" id="chartModal">
-    <div class="chart-box">
+    <div class="chart-box modal-content">
+        <button class="modal-close" onclick="closeChart()">×</button>
         <div style="font-size:20px; font-weight:bold; margin-bottom:15px;">📈 战绩图表</div>
+        <div style="margin-bottom:12px;">
+            <div style="font-size:14px;color:#666;margin-bottom:8px;">筛选难度</div>
+            <div class="option-row">
+                <button class="option-btn active" id="chartDiffAll" onclick="filterChart('all')">全部</button>
+                <button class="option-btn" id="chartDiffEasy" onclick="filterChart('easy')">🌱 简单</button>
+                <button class="option-btn" id="chartDiffHard" onclick="filterChart('hard')">🔥 困难</button>
+            </div>
+        </div>
         <div class="chart-inner"><canvas id="scoreChart"></canvas></div>
         <button class="close-chart" onclick="closeChart()">关闭</button>
     </div>
 </div>
 
+<!-- 设置弹窗 -->
+<div class="modal" id="settingsModal">
+    <div class="settings-box modal-content">
+        <button class="modal-close" onclick="closeSettings()">×</button>
+        <div style="font-size:20px; font-weight:bold; color:#ff6b8b; margin-bottom:15px; text-align:center;">⚙️ 个人设置</div>
+        
+        <!-- 昵称设置 -->
+        <div class="settings-item">
+            <div class="settings-label">✏️ 昵称</div>
+            <input type="text" class="settings-input" id="inputNickname" maxlength="10" placeholder="请输入昵称（最多10字）">
+        </div>
+        
+        <!-- 头像选择 -->
+        <div class="settings-item">
+            <div class="settings-label">🎭 头像</div>
+            <div class="avatar-grid" id="avatarGrid">
+                <div class="avatar-option" onclick="selectAvatar(this, '👤')">👤</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🧙')">🧙</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🧝')">🧝</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🧚')">🧚</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🦄')">🦄</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🐉')">🐉</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🦋')">🦋</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🌟')">🌟</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '🔮')">🔮</div>
+                <div class="avatar-option" onclick="selectAvatar(this, '👑')">👑</div>
+            </div>
+        </div>
+        
+        <button class="close-settings btn-save" onclick="saveSettings()">💾 保存设置</button>
+        <button class="close-settings btn-cancel" onclick="closeSettings()">取消</button>
+    </div>
+</div>
+
 <script>
     let currentType = 'random';
+    let currentDifficulty = 'easy'; // easy=简单(百以内), hard=困难(1000以内)
+    let currentQuestionCount = 20; // 题目数量
     let currentQuestion=1, totalQuestion=20, correctCount=0;
     let countDown=10, timerInterval=null, chart=null;
     let gameStartTime=0, practiceHistory=[];
@@ -369,27 +658,115 @@
     let currentAnswer=0, fracAns=null;
     let totalScore=0;
     let totalUsedTime = 0; // 新增：记录总闯关时长
+    let maxStreak = 0; // 最大连续答对
+    let currentStreak = 0; // 当前连续答对
+    
+    // 用户信息
+    let userData = {
+        nickname: '',
+        avatar: '👤',
+        wearingTitle: null
+    };
 
     const titles = [
-        {name:"魔法萌新", need:0, desc:"开始数学魔法之旅"},
-        {name:"星尘学徒", need:20, desc:"掌握基础魔法"},
-        {name:"雏菊女巫", need:50, desc:"温柔又强大"},
-        {name:"月光信使", need:80, desc:"传递智慧光芒"},
-        {name:"凤凰使者", need:120, desc:"拥有坚韧力量"},
-        {name:"金色寻梦师", need:160, desc:"追寻数学真理"},
-        {name:"魔法守护者", need:220, desc:"守护知识之光"},
-        {name:"星辰预言家", need:280, desc:"看透数字奥秘"},
-        {name:"霍格沃茨魔法师", need:350, desc:"魔法学校天才"},
-        {name:"永恒星光女神", need:450, desc:"数学界的传奇"}
+        {name:"魔法萌新", need:0, desc:"开始数学魔法之旅", icon:"🌱"},
+        {name:"星尘学徒", need:20, desc:"掌握基础魔法", icon:"⭐"},
+        {name:"雏菊女巫", need:50, desc:"温柔又强大", icon:"🌸"},
+        {name:"月光信使", need:80, desc:"传递智慧光芒", icon:"🌙"},
+        {name:"凤凰使者", need:120, desc:"拥有坚韧力量", icon:"🔥"},
+        {name:"金色寻梦师", need:160, desc:"追寻数学真理", icon:"✨"},
+        {name:"魔法守护者", need:220, desc:"守护知识之光", icon:"🛡️"},
+        {name:"星辰预言家", need:280, desc:"看透数字奥秘", icon:"🔮"},
+        {name:"霍格沃茨魔法师", need:350, desc:"魔法学校天才", icon:"🎩"},
+        {name:"永恒星光女神", need:450, desc:"数学界的传奇", icon:"👑"}
     ];
 
     window.onload = () => {
         initChart();
         loadScore();
-        loadPracticeHistory(); // 新增：加载历史记录
+        loadPracticeHistory();
+        loadUserData();
         renderTitles();
-        showHome(); // 默认显示首页
+        showHome();
+        // 绑定首页按钮事件
+        document.querySelector('.btn-begin').onclick = openTypeModal;
+        document.querySelector('.btn-title').onclick = openTitleModal;
+        document.querySelector('.btn-chart').onclick = openChart;
     };
+    
+    // 加载用户数据
+    function loadUserData(){
+        let ud = localStorage.getItem('mathUserData');
+        if(ud) userData = JSON.parse(ud);
+        // 确保积分加载后再更新显示
+        let s = localStorage.getItem('mathScore');
+        if(s) totalScore = parseInt(s);
+        updateUserDisplay();
+        // 首次登录，昵称为空时弹出设置
+        if(!userData.nickname){
+            setTimeout(()=>{openSettings();}, 100);
+        }
+    }
+    
+    // 保存用户数据
+    function saveUserData(){
+        localStorage.setItem('mathUserData', JSON.stringify(userData));
+    }
+    
+    // 更新用户显示
+    function updateUserDisplay(){
+        document.getElementById('userName').innerText = userData.nickname || '点击设置昵称';
+        document.getElementById('userAvatar').innerText = userData.avatar;
+        document.getElementById('userScore').innerText = totalScore;
+        
+        if(userData.wearingTitle !== null){
+            const title = titles[userData.wearingTitle];
+            document.getElementById('userTitleDisplay').innerText = title ? title.name : '暂无称号';
+        }else{
+            document.getElementById('userTitleDisplay').innerText = '暂无称号';
+        }
+    }
+    
+    // 打开设置
+    function openSettings(){
+        document.getElementById('inputNickname').value = userData.nickname || '';
+        updateAvatarSelection();
+        document.getElementById('settingsModal').classList.add('active');
+    }
+    
+    // 关闭设置
+    function closeSettings(){
+        // 如果昵称为空，提示并阻止关闭
+        if(!userData.nickname){
+            alert('请设置您的昵称！');
+            return;
+        }
+        document.getElementById('settingsModal').classList.remove('active');
+    }
+    
+    // 选择头像
+    function selectAvatar(el, avatar){
+        document.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+    
+    // 更新头像选中状态
+    function updateAvatarSelection(){
+        document.querySelectorAll('.avatar-option').forEach(a => {
+            a.classList.remove('selected');
+            if(a.innerText === userData.avatar) a.classList.add('selected');
+        });
+    }
+    
+    // 保存设置
+    function saveSettings(){
+        userData.nickname = document.getElementById('inputNickname').value.trim();
+        const selectedAvatar = document.querySelector('.avatar-option.selected');
+        if(selectedAvatar) userData.avatar = selectedAvatar.innerText;
+        saveUserData();
+        updateUserDisplay();
+        closeSettings();
+    }
 
     // 显示首页（隐藏游戏界面）
     function showHome(){
@@ -446,13 +823,26 @@
     function closeTypeModal(){ document.getElementById('typeModal').classList.remove('active'); }
     function openTitleModal(){ renderTitles(); document.getElementById('titleModal').classList.add('active'); }
     function closeTitleModal(){ document.getElementById('titleModal').classList.remove('active'); }
+    
+    let chartFilter = 'all'; // 图表筛选
     function openChart(){
         document.getElementById('chartModal').classList.add('active');
-        chart.data.labels = practiceHistory.map((_,i)=>`第${i+1}次`);
-        chart.data.datasets[0].data = practiceHistory.map(i=>i.rate);
-        chart.data.datasets[1].data = practiceHistory.map(i=>i.totalTime); // 总时长
-        chart.data.datasets[2].data = practiceHistory.map(i=>i.avgTime); // 平均每题用时
+        updateChart();
+    }
+    function updateChart(){
+        const filtered = chartFilter === 'all' ? practiceHistory : practiceHistory.filter(h => h.difficulty === chartFilter);
+        chart.data.labels = filtered.map((_,i)=>`第${i+1}次`);
+        chart.data.datasets[0].data = filtered.map(i=>i.rate);
+        chart.data.datasets[1].data = filtered.map(i=>i.totalTime);
+        chart.data.datasets[2].data = filtered.map(i=>i.avgTime);
         chart.update();
+    }
+    function filterChart(diff){
+        chartFilter = diff;
+        document.getElementById('chartDiffAll').classList.toggle('active', diff === 'all');
+        document.getElementById('chartDiffEasy').classList.toggle('active', diff === 'easy');
+        document.getElementById('chartDiffHard').classList.toggle('active', diff === 'hard');
+        updateChart();
     }
     function closeChart(){ document.getElementById('chartModal').classList.remove('active'); }
     function showPause(){ isPaused=true; document.getElementById('pauseModal').classList.add('active'); }
@@ -477,27 +867,63 @@
     }
 
     function addScore(p){
-        totalScore += p;
+        const bonus = currentDifficulty === 'hard' ? 2 : 1; // 困难积分翻倍
+        totalScore += p * bonus;
         localStorage.setItem('mathScore', totalScore);
         document.getElementById('score').innerText = totalScore;
+        updateUserDisplay();
     }
     function renderTitles(){
         let html = '';
-        titles.forEach(t=>{
+        titles.forEach((t, i)=>{
             let ok = totalScore >= t.need;
+            let isWearing = userData.wearingTitle === i;
+            let cls = isWearing ? 'wearing' : (ok ? 'unlocked' : 'locked');
+            let action = '';
+            if(isWearing){
+                action = `<span class="title-btn wearing-btn">佩戴中</span>`;
+            } else if(ok){
+                action = `<button class="title-btn wear-btn" onclick="event.stopPropagation();wearTitle(${i})">佩戴</button>`;
+            } else {
+                action = `<span class="title-btn locked-btn">🔒 ${t.need - totalScore}积分解锁</span>`;
+            }
             html += `
-            <div class="title-item">
-                <div class="title-name">${t.name}</div>
-                <div class="title-desc">${t.desc} | 需要 ${t.need} 积分</div>
-                <div class="title-unlock">${ok ? '✅ 已解锁' : '🔒 未解锁'}</div>
+            <div class="title-item ${cls}" onclick="toggleTitle(${i}, ${ok})">
+                <div class="title-name">${t.icon} ${t.name}</div>
+                <div class="title-desc">${t.desc}</div>
+                <div class="title-action">${action}</div>
             </div>`;
         });
         document.getElementById('titleList').innerHTML = html;
+    }
+    
+    function toggleTitle(i, ok){
+        if(!ok){
+            showTip(`还需要 ${titles[i].need - totalScore} 积分解锁`, '#ff9f43');
+            return;
+        }
+        wearTitle(i);
+    }
+    
+    function wearTitle(i){
+        if(userData.wearingTitle === i){
+            userData.wearingTitle = null;
+            showTip('已取消佩戴', '#909399');
+        } else {
+            userData.wearingTitle = i;
+            showTip(`已佩戴「${titles[i].name}」`, '#36d399');
+        }
+        saveUserData();
+        renderTitles();
+        updateUserDisplay();
     }
 
     // 开始游戏
     function startGame(type){
         currentType = type;
+        totalQuestion = currentQuestionCount; // 使用选择的题目数量
+        const diffText = currentDifficulty === 'easy' ? '🌱简单' : '🔥困难';
+        document.getElementById('progress').innerHTML = `${diffText} ${currentQuestionCount}题 | <span id="current">1</span>/${totalQuestion}`;
         closeTypeModal();
         resetGame();
         gameStarted = true;
@@ -505,6 +931,21 @@
         showGame(); // 切换到游戏界面
         gameStartTime = Date.now();
         generateQuestion();
+    }
+    
+    // 选择难度
+    function selectDiff(diff){
+        currentDifficulty = diff;
+        document.getElementById('diffEasy').classList.toggle('active', diff === 'easy');
+        document.getElementById('diffHard').classList.toggle('active', diff === 'hard');
+    }
+    
+    // 选择题目数量
+    function selectCount(count){
+        currentQuestionCount = count;
+        document.getElementById('count10').classList.toggle('active', count === 10);
+        document.getElementById('count20').classList.toggle('active', count === 20);
+        document.getElementById('count50').classList.toggle('active', count === 50);
     }
 
     // 启用输入
@@ -518,6 +959,7 @@
     // 重置
     function resetGame(){
         currentQuestion=1; correctCount=0; totalUsedTime=0; // 重置总时长
+        maxStreak=0; currentStreak=0; // 重置连胜
         document.getElementById('current').innerText=1;
         document.getElementById('correct').innerText=0;
         clearInterval(timerInterval);
@@ -543,16 +985,34 @@
         let q = '';
         try{
             switch(currentType){
-                // 新增：合并乘除法逻辑，随机生成乘法或除法题
+                // 新增：合并乘除法逻辑，随机生成乘法或除法题，根据难度设置范围
                 case 'muldiv':
                     if(Math.random() > 0.5){
                         // 乘法题
-                        const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;
-                        q=`${a}×${b}=?`; currentAnswer=a*b; showInput('normal');
+                        if(currentDifficulty === 'easy'){
+                            const a=Math.floor(Math.random()*9)+1,b=Math.floor(Math.random()*9)+1;
+                            q=`${a}×${b}=?`; currentAnswer=a*b;
+                        }else{
+                            // 困难：一个乘数1位数，另一个是整十数或2位数
+                            const tens=[10,20,30,40,50,60,70,80,90];
+                            const a=Math.floor(Math.random()*9)+1;
+                            const b=tens[Math.floor(Math.random()*tens.length)]+(Math.random()>0.5?Math.floor(Math.random()*9)+1:0);
+                            q=`${a}×${b}=?`; currentAnswer=a*b;
+                        }
+                        showInput('normal');
                     }else{
-                        // 除法题
-                        const c=Math.floor(Math.random()*9)+1,d=Math.floor(Math.random()*9)+1;
-                        q=`${c*d}÷${c}=?`; currentAnswer=d; showInput('normal');
+                        // 除法题（确保能整除）
+                        if(currentDifficulty === 'easy'){
+                            const c=Math.floor(Math.random()*9)+1,d=Math.floor(Math.random()*9)+1;
+                            q=`${c*d}÷${c}=?`; currentAnswer=d;
+                        }else{
+                            const tens=[10,20,30,40,50,60,70,80,90];
+                            const d=Math.floor(Math.random()*9)+1;
+                            const b=tens[Math.floor(Math.random()*tens.length)]+(Math.random()>0.5?Math.floor(Math.random()*9)+1:0);
+                            const c=b*d;
+                            q=`${c}÷${b}=?`; currentAnswer=d;
+                        }
+                        showInput('normal');
                     }
                     break;
                 case 'ten':
@@ -651,6 +1111,23 @@
 
     function checkAnswer(){
         if(!gameStarted || isPaused) return;
+        
+        // 非空判断
+        if(fracAns){
+            const numVal = document.getElementById('num').value.trim();
+            const denVal = document.getElementById('den').value.trim();
+            if(numVal === '' || denVal === ''){
+                showTip('⚠️ 请输入完整答案！', '#ff9f43');
+                return;
+            }
+        }else{
+            const answerVal = document.getElementById('answer').value.trim();
+            if(answerVal === ''){
+                showTip('⚠️ 请输入答案！', '#ff9f43');
+                return;
+            }
+        }
+        
         clearInterval(timerInterval);
         let isRight = false;
 
@@ -663,7 +1140,13 @@
             isRight = Math.abs(val-currentAnswer)<0.001;
         }
 
-        if(isRight){correctCount++; addScore(1);}
+        if(isRight){
+            correctCount++; addScore(1);
+            currentStreak++;
+            if(currentStreak > maxStreak) maxStreak = currentStreak;
+        } else {
+            currentStreak = 0;
+        }
         if(fracAns){
             showTip(isRight?"✅ 正确！":`❌ ${fracAns[0]}/${fracAns[1]}`, isRight?"#36d399":"#ff4d4f");
         }else{
@@ -696,19 +1179,45 @@
             rate: finalRate,
             totalTime: totalUsedTime, // 总时长
             avgTime: avgTime, // 平均每题时长
+            difficulty: currentDifficulty, // 难度
+            type: currentType, // 题型
+            count: totalQuestion, // 题目数量
             date: new Date().toLocaleString() // 闯关时间
         };
         practiceHistory.push(historyItem);
         savePracticeHistory(); // 保存到本地
         
-        // 优化结算展示，增加时长信息
-        document.getElementById('resultInfo').innerHTML = 
-        `正确：${correctCount}/${totalQuestion}<br>
-        正确率：${finalRate}%<br>
-        总用时：${totalUsedTime} 秒<br>
-        平均每题：${avgTime} 秒<br>
-        获得积分：${correctCount}<br>
-        总积分：${totalScore}`;
+        // 计算星级
+        // 准确之星：100%/80%+/60%+
+        const rateStars = finalRate >= 100 ? 3 : finalRate >= 80 ? 2 : finalRate >= 60 ? 1 : 0;
+        // 速度之星：平均<5秒/<8秒/<12秒
+        const speedStars = avgTime < 5 ? 3 : avgTime < 8 ? 2 : avgTime < 12 ? 1 : 0;
+        // 连胜之星：>=10/>=5/>=3
+        const streakStars = maxStreak >= 10 ? 3 : maxStreak >= 5 ? 2 : maxStreak >= 3 ? 1 : 0;
+        
+        const starHTML = (stars) => '⭐'.repeat(stars) + `<span class="gray">☆</span>`.repeat(3 - stars);
+        
+        // 优化结算展示
+        document.getElementById('resultInfo').innerHTML = `
+        <div class="result-stars">
+            <div class="star-row">
+                <span class="star-label">准确之星</span>
+                <span class="star-value">${starHTML(rateStars)}</span>
+            </div>
+            <div class="star-row">
+                <span class="star-label">速度之星</span>
+                <span class="star-value">${starHTML(speedStars)}</span>
+            </div>
+            <div class="star-row">
+                <span class="star-label">连胜之星</span>
+                <span class="star-value">${starHTML(streakStars)}</span>
+            </div>
+        </div>
+        <div class="result-summary">
+            <div class="summary-item"><span>${currentDifficulty==='hard'?'🔥困难':'🌱简单'}正确率</span><span>${finalRate}%</span></div>
+            <div class="summary-item"><span>总用时</span><span>${totalUsedTime}秒</span></div>
+            <div class="summary-item highlight"><span>获得积分</span><span>+${correctCount * (currentDifficulty==='hard'?2:1)}</span></div>
+        </div>`;
         
         document.getElementById('resultModal').classList.add('active');
         renderTitles();
@@ -716,16 +1225,49 @@
 
     // 退出游戏
     function exitGame(){
+        // 如果答题已结束（resultModal显示），直接退出
+        if(document.getElementById('resultModal').classList.contains('active')){
+            clearInterval(timerInterval);
+            isPaused=false; gameStarted=false;
+            enableGame(false);
+            document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+            showHome();
+            return;
+        }
+        // 如果游戏进行中（有答过题），弹出确认弹窗
+        if(gameStarted && currentQuestion > 1){
+            isPaused = true;
+            document.getElementById('exitConfirmModal').classList.add('active');
+            return;
+        }
         clearInterval(timerInterval);
         isPaused=false; gameStarted=false;
         enableGame(false);
         document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
         showHome(); // 返回首页
     }
+    
+    function confirmExit(){
+        document.getElementById('exitConfirmModal').classList.remove('active');
+        clearInterval(timerInterval);
+        isPaused=false; gameStarted=false;
+        enableGame(false);
+        document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+        showHome();
+    }
+    
+    function closeExitConfirm(){
+        document.getElementById('exitConfirmModal').classList.remove('active');
+        isPaused = false;
+    }
 
     function backToHome(){
         document.getElementById('resultModal').classList.remove('active');
-        exitGame();
+        clearInterval(timerInterval);
+        isPaused=false; gameStarted=false;
+        enableGame(false);
+        document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));
+        showHome();
     }
 
     function restartGame(){
